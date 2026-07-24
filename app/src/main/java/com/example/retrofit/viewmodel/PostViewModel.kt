@@ -1,5 +1,6 @@
 package com.example.retrofit.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -15,9 +16,15 @@ class PostViewModel : ViewModel() {
 
     fun fetchPosts() {
         viewModelScope.launch {
-            val response = repository.getPosts()
-            if (response.isSuccessful) {
-                postList.postValue(response.body())
+            try {
+                val response = repository.getPosts()
+                if (response.isSuccessful) {
+                    postList.postValue(response.body())
+                } else {
+                    Log.e("PostViewModel", "Fetch posts failed with code: ${response.code()}")
+                }
+            } catch (e: Exception) {
+                Log.e("PostViewModel", "Exception while fetching posts", e)
             }
         }
     }
